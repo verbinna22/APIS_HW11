@@ -3,6 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[english,russian]{babel}
 \usepackage[margin=24mm]{geometry}
+\usepackage{graphicx}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
@@ -100,5 +101,35 @@
 
     \item \textbf{Интеграции (пп.~8a, 8b).} Для обмена мини-каталогами с внешними системами обязателен формат XML, а для организации отправки и доставки заказов~--- Amazon Web Services.
 \end{enumerate}
+
+\newpage
+\section*{Акторы системы}
+
+\begin{enumerate}
+    \item \textbf{Пользователь}~--- базовая роль, пользователь системы.
+
+    \item \textbf{Покупатель}~--- клиент книжного магазина.
+
+    \item \textbf{Сторонний продавец}~--- независимый продавец книг, представленный в общем каталоге магазина.
+
+    \item \textbf{Рецензент}~--- автор редакционных рецензий на книги.
+
+    \item \textbf{Модератор отзывов}~--- сотрудник магазина, ответственный за содержание отзывов покупателей.
+
+    \item \textbf{Служба доставки}~--- внешняя организация, отвечающая за доставку заказов покупателям.
+
+    \item \textbf{Бухгалтер}~--- сотрудник, ответственный за финансовый учёт магазина.
+
+    \item \textbf{Специалист поддержки}~--- сотрудник службы помощи покупателям.
+
+    \item \textbf{Менеджер заказов}~--- сотрудник магазина, ответственный за проверку заказов.
+\end{enumerate}
+
+\newpage
+\section*{Диаграмма вариантов использования}
+
+\begin{center}
+    \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{out/use_case.png}
+\end{center}
 
 \end{document}

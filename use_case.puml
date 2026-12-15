@@ -1,0 +1,116 @@
+@startuml
+left to right direction
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #17334A
+skinparam ArrowColor #47647B
+skinparam ArrowThickness 1.2
+skinparam nodesep 14
+skinparam ranksep 60
+skinparam actorBorderColor #17334A
+skinparam actorBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #47647B
+skinparam rectangleBackgroundColor #F7FAFC
+skinparam usecaseBorderColor #24766F
+skinparam usecaseBackgroundColor #E1F4EE
+
+actor "Пользователь" as User
+actor "Покупатель" as Buyer
+
+rectangle "Магазин книг" {
+  usecase "1. Зарегистрироваться" as Register
+  usecase "2. Войти в систему" as Login
+  usecase "3. Выйти из системы" as Logout
+  usecase "4. Удалить учётную\nзапись" as DeleteAccount
+  usecase "5. Найти книгу" as Search
+  usecase "6. Открыть карточку\nкниги" as Details
+  usecase "7. Прочитать отзыв\nцеликом" as Read
+  usecase "8. Оставить отзыв\nи оценку" as Review
+  usecase "9. Вести списки\nжеланий" as Wishlist
+  usecase "10. Оставить обращение\nв поддержку" as Request
+  usecase "11. Добавить книгу\nв корзину" as AddToCart
+  usecase "12. Удалить книгу\nиз корзины" as RemoveFromCart
+  usecase "13. Оформить заказ" as Order
+  usecase "15. Оплатить заказ" as Pay
+  usecase "14. Отменить заказ\nдо отправки" as Cancel
+  usecase "16. Вернуть книги" as Return
+
+  usecase "17. Добавить каталог\nпродавца" as Catalog
+  usecase "18. Добавить книгу\nв каталог" as AddBook
+  usecase "19. Опубликовать\nрецензию" as Publish
+  usecase "20. Проверить отзыв\nперед публикацией" as Moderate
+  usecase "21. Разобрать обращение\nпокупателя" as Help
+  usecase "22. Проверить заказ" as CheckOrder
+  usecase "23. Узнать, с какого склада\nвзять каждую книгу" as Warehouse
+  usecase "24. Выгрузить финансовые\nдокументы" as Export
+  usecase "25. Принять заказ\nк доставке" as Accept
+  usecase "27. Сообщить о доставке\nзаказа" as Delivered
+  usecase "26. Сообщить о задержке\nдоставки" as Delayed
+  usecase "28. Сообщить о потере\nзаказа" as Lost
+}
+
+actor "Сторонний\nпродавец" as Seller
+actor "Рецензент" as Editor
+actor "Модератор\nотзывов" as Moderator
+actor "Специалист\nподдержки" as Support
+actor "Менеджер\nзаказов" as Manager
+actor "Бухгалтер" as Accountant
+actor "Служба\nдоставки" as Delivery
+
+Register --- User
+Login --- User
+Logout --- User
+DeleteAccount --- User
+Buyer --|> User
+Seller --|> User
+Editor --|> User
+Moderator --|> User
+Support --|> User
+Manager --|> User
+Accountant --|> User
+Delivery --|> User
+Buyer -- Search
+Buyer -- Details
+Buyer -- Read
+Buyer -- Review
+Buyer -- Wishlist
+Buyer -- Request
+Buyer -- AddToCart
+Buyer -- RemoveFromCart
+Buyer -- Order
+Buyer -- Pay
+Buyer -- Cancel
+Buyer -- Return
+
+Catalog -- Seller
+AddBook -- Seller
+Publish -- Editor
+Moderate -- Moderator
+Help -- Support
+CheckOrder -- Manager
+Warehouse -- Manager
+Export -- Accountant
+Accept -- Delivery
+Delivered -- Delivery
+Delayed -- Delivery
+Lost -- Delivery
+
+Search -[hidden]-> Register
+Search -[hidden]-> Login
+Details -[hidden]-> Logout
+Details -[hidden]-> DeleteAccount
+Read -[hidden]-> Catalog
+Review -[hidden]-> AddBook
+Wishlist -[hidden]-> Publish
+Wishlist -[hidden]-> Moderate
+Request -[hidden]-> Help
+AddToCart -[hidden]-> CheckOrder
+RemoveFromCart -[hidden]-> Warehouse
+Order -[hidden]-> Export
+Order -[hidden]-> Accept
+Pay -[hidden]-> Delivered
+Cancel -[hidden]-> Delayed
+Return -[hidden]-> Lost
+@enduml
