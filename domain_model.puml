@@ -1,0 +1,108 @@
+@startuml
+skinparam dpi 260
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #17334A
+skinparam ArrowColor #47647B
+skinparam classBorderColor #24766F
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #E1F4EE
+skinparam nodesep 76
+skinparam ranksep 84
+hide circle
+hide empty members
+
+class User {
+  Name
+}
+class Review {
+  {field} Rating (1–5)
+  Text
+  Moderation status
+}
+class ProfessionalReview {
+  Text
+}
+class Wishlist
+class BookType {
+  Title
+  Author
+  Category
+}
+class Book {
+  Inventory number
+}
+class Cart
+class CartItem {
+  Quantity
+}
+class Order {
+  Order date
+  Status
+}
+class OrderItem {
+  Quantity
+  Price at purchase
+}
+class Offer {
+  Price
+}
+class Seller
+class BookCatalog {
+  Type: CatalogType
+}
+enum CatalogType <<enumeration>> {
+  MasterCatalog
+  SellerCatalog
+}
+class Warehouse {
+  Address
+}
+class Payment {
+  Date
+  Amount
+  Payment method
+}
+class Delivery {
+  Address
+  Status
+}
+class Return {
+  Date
+  Quantity
+  Refund amount
+}
+class SupportRequest {
+  Text
+}
+
+User <|--- Seller
+User "1" -- "*" Review
+User "1" -- "*" ProfessionalReview
+User "1" -- "*" Wishlist
+Review "*" -- "1" BookType
+ProfessionalReview "*" -- "1" BookType
+Wishlist "*" -- "*" BookType
+BookType "1" -- "*" Offer
+Offer "1" -- "*" Book
+BookType -[hidden]> Seller
+Seller "0..1" - "*" BookCatalog
+Seller "1" -- "*" Offer
+BookCatalog "1" -- "*" Offer
+BookCatalog ..> CatalogType
+User "1" ----- "*" Order
+User "1" --- "0..1" Cart
+Cart "1" *-- "*" CartItem
+CartItem "*" - "1" Offer
+Order "1" *- "1..*" OrderItem
+OrderItem -[hidden]> Book
+Offer "1" -- "*" OrderItem
+OrderItem "*" -- "*" Warehouse : ships from
+Book "*" -- "0..1" Warehouse : stored at
+OrderItem "1" -- "*" Return
+Return "*" - "1" Warehouse : returned to
+Order "1" -- "*" Payment
+Order "1" -- "*" Delivery
+User "1" - "*" SupportRequest
+@enduml
