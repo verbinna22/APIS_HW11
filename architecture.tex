@@ -140,4 +140,39 @@
 \end{center}
 
 
+\newpage
+\section*{Диаграмма компонентов}
+
+\begin{center}
+    \includegraphics[width=\linewidth,height=0.53\textheight,keepaspectratio]{out/components.png}
+\end{center}
+
+\subsection*{Назначение компонентов}
+
+\begingroup
+\small
+\setlength{\parskip}{3pt}
+\textbf{WebUI}~--- отображает страницы магазина и передаёт запросы пользователя в WebService.
+
+\textbf{WebService}~--- направляет запросы клиентов компонентам магазина.
+
+\textbf{Support}~--- принимает обращения покупателей и хранит ответы сотрудников.
+
+\textbf{Account}~--- управляет учётной записью, корзиной и списками желаний. Для личного кабинета получает историю заказов из Order и статус доставки из Delivery.
+
+\textbf{Catalog}~--- объединяет предложения продавцов и обеспечивает поиск книг.
+
+\textbf{Book}~--- хранит сведения об изданиях, отзывы покупателей и рецензии.
+
+\textbf{XMLSerializer}~--- собирает предложения из Catalog и описания из Book в мини-каталоги XML.
+
+\textbf{Order}~--- оформляет заказы, обрабатывает отмены и возвраты книг.
+
+\textbf{Payment}~--- проводит платежи и возвраты средств через PaymentSystem.
+
+\textbf{Delivery}~--- получает состав заказа из Order и статус оплаты из Payment, резервирует книги на складах и отслеживает доставку через DeliverySystem.
+
+\textbf{Database}~--- обеспечивает постоянное хранение данных магазина.\par
+\endgroup
+
 \end{document}

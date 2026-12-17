@@ -1,0 +1,62 @@
+@startuml
+skinparam linetype polyline
+skinparam dpi 260
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #17334A
+skinparam ArrowColor #47647B
+skinparam componentBorderColor #24766F
+skinparam componentBackgroundColor #E1F4EE
+skinparam rectangleBorderColor #6B8498
+skinparam rectangleBackgroundColor #F7FAFC
+skinparam databaseBorderColor #47647B
+skinparam databaseBackgroundColor #EDF2FA
+skinparam cloudBorderColor #997133
+skinparam cloudBackgroundColor #FFF4DC
+skinparam nodesep 30
+skinparam ranksep 56
+
+rectangle "Bookstore" {
+  [WebUI]
+  [WebService]
+  [Support]
+  [Account]
+  [Catalog]
+  [Book]
+  [Order]
+  [Payment]
+  [Delivery]
+  [XMLSerializer]
+  database "Database" as DB
+}
+
+cloud "PaymentSystem" as PaymentSystem
+cloud "DeliverySystem" as DeliverySystem
+
+WebUI ..> WebService
+WebService ..> Support
+WebService ..> Account
+WebService ..> Catalog
+WebService ..> Order
+Account ..> Order
+Account ..> Delivery
+Order ..> Payment
+Delivery ..> Order
+Delivery ..> Payment
+Account ..> Catalog
+Catalog ..> Book
+XMLSerializer ..> Catalog
+XMLSerializer ..> Book
+
+Support ..> DB
+Account ..> DB
+Catalog ..> DB
+Book ..> DB
+Order ..> DB
+Payment ..> DB
+Delivery ..> DB
+
+Payment ..> PaymentSystem
+Delivery ..> DeliverySystem
+@enduml
