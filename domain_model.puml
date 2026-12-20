@@ -24,13 +24,7 @@ class Review {
 class ProfessionalReviewer {
   Name
 }
-class SupportAgent {
-  Name
-}
 class OrderManager {
-  Name
-}
-class Moderator {
   Name
 }
 class ProfessionalReview {
@@ -91,8 +85,6 @@ class SupportRequest {
 
 User <|--- Seller
 User <|-- ProfessionalReviewer
-User <|-- Moderator
-User <|-- SupportAgent
 User <|-- OrderManager
 User "1" -- "*" Review
 ProfessionalReviewer "1" -- "*" ProfessionalReview

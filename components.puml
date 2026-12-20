@@ -1,5 +1,5 @@
 @startuml
-skinparam linetype polyline
+skinparam linetype spline
 skinparam dpi 260
 skinparam shadowing false
 skinparam defaultFontName DejaVu Sans
@@ -38,15 +38,20 @@ WebUI ..> WebService
 WebService ..> Support
 WebService ..> Account
 WebService ..> Catalog
+WebService ..> Book
 WebService ..> Order
 WebService ..> XMLSerializer
+
+Account ..> Support
+Account ..> Catalog
+Account ..> Book
 Account ..> Order
-Account ..> Delivery
+Delivery <..> Account
+Catalog ..> Book
+Book <..> Order
 Order ..> Payment
 Delivery ..> Order
 Delivery ..> Payment
-Account ..> Catalog
-Catalog ..> Book
 XMLSerializer ..> Catalog
 XMLSerializer ..> Book
 XMLSerializer ..> Order

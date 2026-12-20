@@ -14,39 +14,44 @@ skinparam packageBackgroundColor #F7FAFC
 skinparam classBorderColor #24766F
 skinparam classBackgroundColor #E1F4EE
 skinparam classAttributeIconSize 0
-skinparam databaseBorderColor #47647B
-skinparam databaseBackgroundColor #EDF2FA
 skinparam cloudBorderColor #997133
 skinparam cloudBackgroundColor #FFF4DC
 skinparam nodesep 32
 skinparam ranksep 48
 hide circle
+show interface circle
 hide empty members
 
 package WebUI #FF9696 {}
-component WebService #FF9696
+package WebService #FF9696 {
+  class ScenarioFactory {
+    +create(commandName: String, parameters: List<String>): IScenario
+  }
+  interface IScenario {
+    +run()
+  }
+  ScenarioFactory ..> IScenario
+}
 package Support {
   class SupportRequest {
     +id: Int {readOnly}
     +text: String? {readOnly}
-    +author: User? {readOnly}
+    +userId: Int? {readOnly}
     -answer: String?
     +getAnswer(): String?
     +setAnswer(answer: String)
   }
-  class SupportRequestStorage {
+  interface ISupportRequestStorage {
     +getSupportRequest(id: Int): SupportRequest
-    +getSupportRequestsFor(agent: SupportAgent): IEnumerable<SupportRequest>
+    +getSupportRequestsFor(agentId: Int): IEnumerable<SupportRequest>
     +save(request: SupportRequest)
   }
-  SupportRequest ..> SupportRequestStorage : loads missing fields on demand
-  database "Database" as SupportRequestStorageDB
-  SupportRequestStorage ..> SupportRequestStorageDB
+  SupportRequest ..> ISupportRequestStorage : loads missing fields on demand
 }
 package Account {
   class User #FF9696 {
     +name: String {readOnly}
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
@@ -61,7 +66,7 @@ package Account {
   }
   class Seller {
     +name: String {readOnly}
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
@@ -78,7 +83,7 @@ package Account {
   Seller --|> User
   class ProfessionalReviewer {
     +name: String {readOnly}
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
@@ -95,41 +100,9 @@ package Account {
     +remove()
   }
   ProfessionalReviewer --|> User
-  class Moderator {
-    +name: String {readOnly}
-    +id: Integer {readOnly}
-    -reviews: List<Review>
-    -supportRequests: List<SupportRequest>
-    -wishLists: List<WishList>
-    +cart: Cart? {readOnly}
-    +getReviews(): IEnumerable<Review>
-    +addReview(text: String, rating: Int): Bool
-    +getSupportRequests(): IEnumerable<SupportRequest>
-    +addSupportRequest(text: String): Bool
-    +getWishLists(): IEnumerable<WishList>
-    +create(wishList: WishList): Bool
-    +remove()
-  }
-  Moderator --|> User
-  class SupportAgent {
-    +name: String {readOnly}
-    +id: Integer {readOnly}
-    -reviews: List<Review>
-    -supportRequests: List<SupportRequest>
-    -wishLists: List<WishList>
-    +cart: Cart? {readOnly}
-    +getReviews(): IEnumerable<Review>
-    +addReview(text: String, rating: Int): Bool
-    +getSupportRequests(): IEnumerable<SupportRequest>
-    +addSupportRequest(text: String): Bool
-    +getWishLists(): IEnumerable<WishList>
-    +create(wishList: WishList): Bool
-    +remove()
-  }
-  SupportAgent --|> User
   class OrderManager {
     +name: String {readOnly}
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
@@ -143,72 +116,68 @@ package Account {
     +remove()
   }
   OrderManager --|> User
-  class UserStorage {
+  interface IUserStorage {
     +createUser(name: String, passwordHash: String): User?
     +getUser(name: String, passwordHash: String): User?
   }
-  UserStorage ..> User
-  database "Database" as UserStorageDB
-  UserStorage ..> UserStorageDB
+  IUserStorage ..> User
 }
 package "Catalog" as CatalogPackage {
   class Catalog {
-    +creator: Seller {readOnly}
+    +id: Int {readOnly}
+    +userId: Int {readOnly}
     +name: String {readOnly}
     -books: List<BookDescription>
     +getBooks(): IEnumerable<BookDescription>
-    +addBook(title: String, author: String, category: String, coverFileName: String): BookDescription
+    +addBook(title: String, author: String, category: String, coverFileName: String)
   }
-  class CatalogStorage {
+  interface ICatalogStorage {
     +getCatalog(name: String): Catalog
     +save(catalog: Catalog)
   }
-  CatalogStorage ..> Catalog
-  database "Database" as CatalogStorageDB
-  CatalogStorage ..> CatalogStorageDB
+  ICatalogStorage ..> Catalog
 }
 package "Book" as BookPackage {
   class BookDescription #FF9696 {
-    +id: Integer {readOnly}
-    +creator: Seller {readOnly}
+    +id: Int {readOnly}
+    +sellerId: Int {readOnly}
     +title: String? {readOnly}
     +author: String? {readOnly}
     +category: String? {readOnly}
     +coverFileName: String? {readOnly}
-    +parentCatalog: Catalog? {readOnly}
+    +catalogId: Int? {readOnly}
     +actualOffer: Offer? {readOnly} {isActual = true}
     -reviews: List<Review>
     -professionalReviews: List<ProfessionalReview>
     +getReviews(): IEnumerable<Review>
     +getProfessionalReviews(): IEnumerable<ProfessionalReview>
-    +addOffer(price: Decimal): Offer
-    +addBook(inventoryNumber: String): Book
+    +addOffer(price: Decimal)
+    +addBook(inventoryNumber: String)
   }
-  class BookStorage {
-    +getBookDescription(id: Integer): BookDescription
+  interface IBookStorage {
+    +getBookDescription(id: Int): BookDescription
     +find(name: String): IEnumerable<BookDescription>
-    +getAvailableBooks(description: BookDescription): IEnumerable<Book>
     +save(book: BookDescription)
   }
   class WishList {
     -bookDescriptions: List<BookDescription>
     +name: String {readOnly}
-    +owner: User? {readOnly}
+    +userId: Int? {readOnly}
     +getBooks(): IEnumerable<BookDescription>
     +addBookDescription(book: BookDescription)
     +removeBookDescription(book: BookDescription)
     +remove()
   }
-  class WishListStorage {
-    +getWishList(userId: Integer, name: String): WishList
-    +find(userId: Integer, name: String): IEnumerable<WishList>
+  interface IWishListStorage {
+    +getWishList(userId: Int, name: String): WishList
+    +find(userId: Int, name: String): IEnumerable<WishList>
     +save(wishList: WishList)
   }
   class Review {
     +id: Int {readOnly}
     +text: String? {readOnly}
     +rating: Int? {readOnly} {1 <= rating <= 5}
-    +author: User? {readOnly}
+    +userId: Int? {readOnly}
     -moderationStatus: ModerationStatus?
     +getModerationStatus(): ModerationStatus?
     +decline(reason: String)
@@ -219,44 +188,37 @@ package "Book" as BookPackage {
     Accepted
     {field} Declined(reason: String)
   }
-  class ReviewStorage {
+  interface IReviewStorage {
     +getReview(id: Int): Review
-    +getReviewsFor(moderator: Moderator): IEnumerable<Review>
+    +getReviewsFor(moderatorId: Int): IEnumerable<Review>
     +save(review: Review)
   }
   class ProfessionalReview {
     +id: Int {readOnly}
     +text: String? {readOnly}
-    +author: ProfessionalReviewer? {readOnly}
+    +userId: Int? {readOnly}
   }
-  class ProfessionalReviewStorage {
+  interface IProfessionalReviewStorage {
     +getProfessionalReview(id: Int): ProfessionalReview
     +save(review: ProfessionalReview) {create or update by id: ProfessionalReviewer only}
   }
-  ProfessionalReview ..> ProfessionalReviewStorage : loads missing fields on demand
+  ProfessionalReview ..> IProfessionalReviewStorage : loads missing fields on demand
   WishList ..> BookDescription
-  WishList ..> WishListStorage : loads missing fields on demand
+  WishList ..> IWishListStorage : loads missing fields on demand
   BookDescription ..> Review
   BookDescription ..> ProfessionalReview
   Review ..> ModerationStatus
-  Review ..> ReviewStorage : loads missing fields on demand
-  BookDescription ..> BookStorage : loads missing fields on demand
-  database "Database" as BookStorageDB
-  BookStorage ..> BookStorageDB
-  database "Database" as WishListStorageDB
-  WishListStorage ..> WishListStorageDB
-  database "Database" as ReviewStorageDB
-  ReviewStorage ..> ReviewStorageDB
-  database "Database" as ProfessionalReviewStorageDB
-  ProfessionalReviewStorage ..> ProfessionalReviewStorageDB
+  Review ..> IReviewStorage : loads missing fields on demand
+  BookDescription ..> IBookStorage : loads missing fields on demand
 }
 package "Order" as OrderPackage {
   class Book #FF9696 {
     +inventoryNumber: String {readOnly}
     +bookDescription: BookDescription {readOnly}
   }
-  class BooksStorage {
+  interface IBooksStorage {
     +getBook(inventoryNumber: String): Book?
+    +getAvailableBooks(description: BookDescription): IEnumerable<Book>
     +save(book: Book)
   }
   class Return {
@@ -266,7 +228,7 @@ package "Order" as OrderPackage {
     +getBooks(): IEnumerable<Book>
   }
   class Offer #FF9696 {
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     +bookDescription: BookDescription? {readOnly}
     +price: Decimal? {readOnly}
     +isActual: Bool? {readOnly}
@@ -274,15 +236,15 @@ package "Order" as OrderPackage {
     +getAmount(): Int
     +setAmount(amount: Int)
   }
-  class OfferStorage {
-    +getOffer(id: Integer): Offer
+  interface IOfferStorage {
+    +getOffer(id: Int): Offer
     +find(name: String): IEnumerable<Offer>
     +promoteOffers(): IEnumerable<Offer>
     +save(offer: Offer)
   }
   class Cart {
     -items: List<OrderItem>
-    +owner: User {readOnly}
+    +userId: Int {readOnly}
     +getItems(): IEnumerable<OrderItem>
     +getPrice(): Decimal
     +addOffer(offer: Offer, quantity: Int)
@@ -291,9 +253,9 @@ package "Order" as OrderPackage {
     +remove()
   }
   class Order #FF9696 {
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     -items: List<OrderItem>
-    +owner: User {readOnly}
+    +userId: Int {readOnly}
     +orderDate: DateTime {readOnly}
     +getItems(): IEnumerable<OrderItem>
     +getPrice(): Decimal
@@ -305,42 +267,34 @@ package "Order" as OrderPackage {
     +quantity: Int {readOnly} {quantity >= 1}
     +getPrice(): Decimal
   }
-  class CartStorage {
-    +getCart(userId: Integer): Cart?
+  interface ICartStorage {
+    +getCart(userId: Int): Cart?
     +save(cart: Cart)
   }
-  class OrderStorage {
-    +getOrder(id: Integer): Order?
+  interface IOrderStorage {
+    +getOrder(id: Int): Order?
     +save(order: Order)
   }
-  BooksStorage ..> Book
-  Order "1" -- "*" Return
-  Return "*" -- "1..*" Book
-  Offer ..> OfferStorage : loads missing fields on demand
-  Cart "0..1" *-- "*" OrderItem
-  Order "0..1" *-- "1..*" OrderItem
+  IBooksStorage ..> Book
+  Order "1" --> "*" Return
+  Return "*" --> "1..*" Book
+  Offer ..> IOfferStorage : loads missing fields on demand
+  Cart "0..1" *--> "*" OrderItem
+  Order "0..1" *--> "1..*" OrderItem
   Cart ..> Order : creates
-  Order ..> OrderStorage : loads missing fields on demand
+  Order ..> IOrderStorage : loads missing fields on demand
   OrderItem ..> Offer
-  Cart ..> CartStorage : loads missing fields on demand
-  database "Database" as BooksStorageDB
-  BooksStorage ..> BooksStorageDB
-  database "Database" as OfferStorageDB
-  OfferStorage ..> OfferStorageDB
-  database "Database" as CartStorageDB
-  CartStorage ..> CartStorageDB
-  database "Database" as OrderStorageDB
-  OrderStorage ..> OrderStorageDB
+  Cart ..> ICartStorage : loads missing fields on demand
 }
 package "Payment" as PaymentPackage {
   class Payment {
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     +date: DateTime {readOnly}
     +amount: Decimal {readOnly}
     +paymentMethod: IPaymentMethod {readOnly}
   }
-  class PaymentStorage {
-    +getPayment(id: Integer): Payment?
+  interface IPaymentStorage {
+    +getPayment(id: Int): Payment?
     +getReport(from: DateTime, to: DateTime): String
     +save(payment: Payment)
   }
@@ -354,17 +308,16 @@ package "Payment" as PaymentPackage {
   }
   PaymentFactory ..> IPaymentMethod
   IPaymentMethod ..> Payment : creates
-  PaymentStorage ..> Payment
-  database "Database" as PaymentStorageDB
-  PaymentStorage ..> PaymentStorageDB
+  Payment ..> IPaymentMethod
+  IPaymentStorage ..> Payment
 }
 package "Delivery" as DeliveryPackage {
   class Warehouse {
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     +address: String {readOnly}
   }
-  class WarehouseStorage {
-    +getWarehouse(id: Integer): Warehouse?
+  interface IWarehouseStorage {
+    +getWarehouse(id: Int): Warehouse?
     +getWarehouseFor(book: Book): Warehouse?
     +save(warehouse: Warehouse)
   }
@@ -372,7 +325,7 @@ package "Delivery" as DeliveryPackage {
     +distribute(order: Order, address: String): IEnumerable<Delivery>
   }
   class Delivery #FF9696 {
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     +order: Order {readOnly}
     +warehouse: Warehouse {readOnly}
     +address: String {readOnly}
@@ -394,34 +347,28 @@ package "Delivery" as DeliveryPackage {
     Delivered
     Accepted
   }
-  class DeliveryStorage {
-    +getDelivery(id: Integer): Delivery?
+  interface IDeliveryStorage {
+    +getDelivery(id: Int): Delivery?
     +getNewOrdersFor(manager: OrderManager): IEnumerable<Order>
     +save(delivery: Delivery)
   }
   class ReturnDelivery {
-    +id: Integer {readOnly}
+    +id: Int {readOnly}
     +order: Order {readOnly}
     +bookReturn: Return {readOnly}
     +destination: Warehouse {readOnly}
   }
-  class ReturnDeliveryStorage {
-    +getReturnDelivery(id: Integer): ReturnDelivery?
+  interface IReturnDeliveryStorage {
+    +getReturnDelivery(id: Int): ReturnDelivery?
     +save(delivery: ReturnDelivery)
   }
-  WarehouseStorage ..> Warehouse
+  IWarehouseStorage ..> Warehouse
   Distributor ..> Delivery : creates one per warehouse
-  Delivery "*" -- "1" Warehouse : ships from
+  Delivery "*" --> "1" Warehouse : ships from
   Delivery ..> DeliveryStatus
-  DeliveryStorage ..> Delivery
-  ReturnDelivery "*" -- "1" Warehouse : returned to
-  ReturnDeliveryStorage ..> ReturnDelivery
-  database "Database" as WarehouseStorageDB
-  WarehouseStorage ..> WarehouseStorageDB
-  database "Database" as DeliveryStorageDB
-  DeliveryStorage ..> DeliveryStorageDB
-  database "Database" as ReturnDeliveryStorageDB
-  ReturnDeliveryStorage ..> ReturnDeliveryStorageDB
+  IDeliveryStorage ..> Delivery
+  ReturnDelivery "*" --> "1" Warehouse : returned to
+  IReturnDeliveryStorage ..> ReturnDelivery
 }
 package XMLSerializer {
   class CatalogXMLSerializer {
@@ -441,19 +388,26 @@ cloud PaymentSystem
 cloud DeliverySystem
 
 WebUI ..> WebService
-WebService ..> OfferStorage : promoteOffers()
+WebService ..> IOfferStorage : promoteOffers()
 WebService ..> CatalogXMLSerializer : serializeOffers()
 Order "1" -- "*" Payment
 Seller ..> Catalog
-Order "1" -- "*" Delivery
-Order "1" -- "*" ReturnDelivery
-Delivery "*" -- "1..*" Book
+Order "1" <-- "*" Delivery
+Order "1" <-- "*" ReturnDelivery
+Delivery "*" --> "1..*" Book
 Book "*" -- "0..1" Warehouse : stored at
-Return "1" -- "0..1" ReturnDelivery
+Return "1" <-- "0..1" ReturnDelivery
 User ..> SupportRequest
 User ..> WishList
-BookDescription "1" -- "*" Book
+BookDescription "1" <-- "*" Book
+Catalog ..> BookDescription
+IBooksStorage ..> BookDescription
+BookDescription ..> Offer
+Offer ..> BookDescription
+ProfessionalReviewer ..> ProfessionalReview
+User ..> Review
+User ..> Cart
+IDeliveryStorage ..> OrderManager
 PaymentPackage ..> PaymentSystem
 DeliveryPackage ..> DeliverySystem
-caption All Database symbols refer to the same database.
 @enduml
