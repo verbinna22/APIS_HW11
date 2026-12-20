@@ -39,12 +39,15 @@ rectangle "Магазин книг" {
   usecase "16. Вернуть книги" as Return
 
   usecase "17. Добавить каталог\nпродавца" as Catalog
-  usecase "18. Добавить книгу\nв каталог" as AddBook
+  usecase "18. Добавить описание\nкниги в каталог" as AddBook
+  usecase "31. Добавить предложение\nо продаже" as AddOffer
+  usecase "32. Добавить экземпляр\nкниги" as AddBookCopy
   usecase "19. Опубликовать\nрецензию" as Publish
   usecase "20. Проверить отзыв\nперед публикацией" as Moderate
   usecase "21. Разобрать обращение\nпокупателя" as Help
   usecase "22. Проверить заказ" as CheckOrder
   usecase "23. Узнать, с какого склада\nвзять каждую книгу" as Warehouse
+  usecase "33. Добавить склад" as AddWarehouse
   usecase "24. Выгрузить финансовые\nдокументы" as Export
   usecase "25. Принять заказ\nк доставке" as Accept
   usecase "27. Сообщить о доставке\nзаказа" as Delivered
@@ -92,12 +95,15 @@ Buyer -- Return
 
 Catalog -- Seller
 AddBook -- Seller
+AddOffer -- Seller
+AddBookCopy -- Seller
 ReadProfessionalReview -- Editor
 Publish -- Editor
 Moderate -- Moderator
 Help -- Support
 CheckOrder -- Manager
 Warehouse -- Manager
+AddWarehouse -- Manager
 Export -- Accountant
 Accept -- Delivery
 Delivered -- Delivery
@@ -118,4 +124,7 @@ Order -[hidden]-> Export
 Order -[hidden]-> Accept
 Pay -[hidden]-> Delivered
 Return -[hidden]-> Lost
+Review -[hidden]-> AddOffer
+Review -[hidden]-> AddBookCopy
+Cancel -[hidden]-> AddWarehouse
 @enduml

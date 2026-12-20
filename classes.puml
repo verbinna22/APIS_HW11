@@ -40,6 +40,8 @@ package Support {
     +save(request: SupportRequest)
   }
   SupportRequest ..> SupportRequestStorage : loads missing fields on demand
+  database "Database" as SupportRequestStorageDB
+  SupportRequestStorage ..> SupportRequestStorageDB
 }
 package Account {
   class User {
@@ -48,7 +50,7 @@ package Account {
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
-    +cart: Cart?
+    +cart: Cart? {readOnly}
     +getReviews(): IEnumerable<Review>
     +addReview(text: String, rating: Int): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
@@ -63,7 +65,7 @@ package Account {
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
-    +cart: Cart?
+    +cart: Cart? {readOnly}
     +getReviews(): IEnumerable<Review>
     +addReview(text: String, rating: Int): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
@@ -80,7 +82,7 @@ package Account {
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
-    +cart: Cart?
+    +cart: Cart? {readOnly}
     -professionalReviews: List<ProfessionalReview>
     +getProfessionalReviews(): IEnumerable<ProfessionalReview>
     +addProfessionalReview(text: String): Bool
@@ -99,7 +101,7 @@ package Account {
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
-    +cart: Cart?
+    +cart: Cart? {readOnly}
     +getReviews(): IEnumerable<Review>
     +addReview(text: String, rating: Int): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
@@ -115,7 +117,7 @@ package Account {
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
-    +cart: Cart?
+    +cart: Cart? {readOnly}
     +getReviews(): IEnumerable<Review>
     +addReview(text: String, rating: Int): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
@@ -131,7 +133,7 @@ package Account {
     -reviews: List<Review>
     -supportRequests: List<SupportRequest>
     -wishLists: List<WishList>
-    +cart: Cart?
+    +cart: Cart? {readOnly}
     +getReviews(): IEnumerable<Review>
     +addReview(text: String, rating: Int): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
@@ -146,11 +148,13 @@ package Account {
     +getUser(name: String, passwordHash: String): User?
   }
   UserStorage ..> User
+  database "Database" as UserStorageDB
+  UserStorage ..> UserStorageDB
 }
 package "Catalog" as CatalogPackage {
   class Catalog {
     +creator: Seller {readOnly}
-    +name: String
+    +name: String {readOnly}
     -books: List<BookDescription>
     +getBooks(): IEnumerable<BookDescription>
     +addBook(title: String, author: String, category: String, coverFileName: String): BookDescription
@@ -160,17 +164,19 @@ package "Catalog" as CatalogPackage {
     +save(catalog: Catalog)
   }
   CatalogStorage ..> Catalog
+  database "Database" as CatalogStorageDB
+  CatalogStorage ..> CatalogStorageDB
 }
 package "Book" as BookPackage {
   class BookDescription {
-    +id: Integer
+    +id: Integer {readOnly}
     +creator: Seller {readOnly}
-    +title: String?
-    +author: String?
-    +category: String?
-    +coverFileName: String?
-    +parentCatalog: Catalog?
-    +actualOffer: Offer? {isActual = true}
+    +title: String? {readOnly}
+    +author: String? {readOnly}
+    +category: String? {readOnly}
+    +coverFileName: String? {readOnly}
+    +parentCatalog: Catalog? {readOnly}
+    +actualOffer: Offer? {readOnly} {isActual = true}
     -reviews: List<Review>
     -professionalReviews: List<ProfessionalReview>
     +getReviews(): IEnumerable<Review>
@@ -187,7 +193,7 @@ package "Book" as BookPackage {
   class WishList {
     -bookDescriptions: List<BookDescription>
     +name: String {readOnly}
-    +owner: User?
+    +owner: User? {readOnly}
     +getBooks(): IEnumerable<BookDescription>
     +addBookDescription(book: BookDescription)
     +removeBookDescription(book: BookDescription)
@@ -235,13 +241,21 @@ package "Book" as BookPackage {
   Review ..> ModerationStatus
   Review ..> ReviewStorage : loads missing fields on demand
   BookDescription ..> BookStorage : loads missing fields on demand
+  database "Database" as BookStorageDB
+  BookStorage ..> BookStorageDB
+  database "Database" as WishListStorageDB
+  WishListStorage ..> WishListStorageDB
+  database "Database" as ReviewStorageDB
+  ReviewStorage ..> ReviewStorageDB
+  database "Database" as ProfessionalReviewStorageDB
+  ProfessionalReviewStorage ..> ProfessionalReviewStorageDB
 }
 package "Order" as OrderPackage {
   class Book {
     +inventoryNumber: String {readOnly}
     +bookDescription: BookDescription {readOnly}
   }
-  class BookCopyStorage {
+  class BooksStorage {
     +getBook(inventoryNumber: String): Book?
     +save(book: Book)
   }
@@ -252,10 +266,13 @@ package "Order" as OrderPackage {
     +getBooks(): IEnumerable<Book>
   }
   class Offer {
-    +id: Integer
-    +bookDescription: BookDescription?
-    +price: Decimal?
-    +isActual: Bool?
+    +id: Integer {readOnly}
+    +bookDescription: BookDescription? {readOnly}
+    +price: Decimal? {readOnly}
+    +isActual: Bool? {readOnly}
+    -amount: Int
+    +getAmount(): Int
+    +setAmount(amount: Int)
   }
   class OfferStorage {
     +getOffer(id: Integer): Offer
@@ -296,7 +313,7 @@ package "Order" as OrderPackage {
     +getOrder(id: Integer): Order?
     +save(order: Order)
   }
-  BookCopyStorage ..> Book
+  BooksStorage ..> Book
   Order "1" -- "*" Return
   Return "*" -- "1..*" Book
   Offer ..> OfferStorage : loads missing fields on demand
@@ -306,6 +323,14 @@ package "Order" as OrderPackage {
   Order ..> OrderStorage : loads missing fields on demand
   OrderItem ..> Offer
   Cart ..> CartStorage : loads missing fields on demand
+  database "Database" as BooksStorageDB
+  BooksStorage ..> BooksStorageDB
+  database "Database" as OfferStorageDB
+  OfferStorage ..> OfferStorageDB
+  database "Database" as CartStorageDB
+  CartStorage ..> CartStorageDB
+  database "Database" as OrderStorageDB
+  OrderStorage ..> OrderStorageDB
 }
 package "Payment" as PaymentPackage {
   class Payment {
@@ -330,6 +355,8 @@ package "Payment" as PaymentPackage {
   PaymentFactory ..> IPaymentMethod
   IPaymentMethod ..> Payment : creates
   PaymentStorage ..> Payment
+  database "Database" as PaymentStorageDB
+  PaymentStorage ..> PaymentStorageDB
 }
 package "Delivery" as DeliveryPackage {
   class Warehouse {
@@ -383,13 +410,18 @@ package "Delivery" as DeliveryPackage {
     +save(delivery: ReturnDelivery)
   }
   WarehouseStorage ..> Warehouse
-  Distributor ..> WarehouseStorage
   Distributor ..> Delivery : creates one per warehouse
   Delivery "*" -- "1" Warehouse : ships from
   Delivery ..> DeliveryStatus
   DeliveryStorage ..> Delivery
   ReturnDelivery "*" -- "1" Warehouse : returned to
   ReturnDeliveryStorage ..> ReturnDelivery
+  database "Database" as WarehouseStorageDB
+  WarehouseStorage ..> WarehouseStorageDB
+  database "Database" as DeliveryStorageDB
+  DeliveryStorage ..> DeliveryStorageDB
+  database "Database" as ReturnDeliveryStorageDB
+  ReturnDeliveryStorage ..> ReturnDeliveryStorageDB
 }
 package XMLSerializer {
   class CatalogXMLSerializer {
@@ -402,36 +434,17 @@ package XMLSerializer {
   class OfferXMLSerializer {
     +serialize(offer: Offer): String
   }
-  CatalogXMLSerializer ..> BookDescriptionXMLSerializer
   CatalogXMLSerializer ..> OfferXMLSerializer
   OfferXMLSerializer ..> BookDescriptionXMLSerializer
 }
-database "Database" as DB
 cloud PaymentSystem
 cloud DeliverySystem
 
 WebUI ..> WebService
-WebService ..> Support
-WebService ..> Account
-WebService ..> CatalogPackage
-WebService ..> BookStorage
-Distributor ..> BookStorage
-WebService ..> OrderPackage
 WebService ..> OfferStorage : promoteOffers()
 WebService ..> CatalogXMLSerializer : serializeOffers()
-Account ..> OrderPackage
-Account ..> DeliveryPackage
 Order "1" -- "*" Payment
-OrderPackage ..> PaymentPackage
-DeliveryPackage ..> OrderPackage
-DeliveryPackage ..> PaymentPackage
-Account ..> CatalogPackage
-Catalog ..> BookDescription
 Seller ..> Catalog
-User ..> Review
-ReviewStorage ..> Moderator
-SupportRequestStorage ..> SupportAgent
-DeliveryStorage ..> OrderManager
 Order "1" -- "*" Delivery
 Order "1" -- "*" ReturnDelivery
 Delivery "*" -- "1..*" Book
@@ -439,32 +452,8 @@ Book "*" -- "0..1" Warehouse : stored at
 Return "1" -- "0..1" ReturnDelivery
 User ..> SupportRequest
 User ..> WishList
-User ..> Cart
-BookDescription ..> Offer
 BookDescription "1" -- "*" Book
-ProfessionalReviewer ..> ProfessionalReview
-CatalogXMLSerializer ..> Catalog
-BookDescriptionXMLSerializer ..> BookDescription
-OfferXMLSerializer ..> Offer
-
-User -[hidden]-> DeliveryPackage
-User -[hidden]-> CatalogStorage
-SupportRequestStorage ..> DB
-UserStorage ..> DB
-CatalogStorage ..> DB
-BookStorage ..> DB
-BookCopyStorage ..> DB
-WishListStorage ..> DB
-ReviewStorage ..> DB
-ProfessionalReviewStorage ..> DB
-OfferStorage ..> DB
-CartStorage ..> DB
-OrderStorage ..> DB
-PaymentStorage ..> DB
-WarehouseStorage ..> DB
-DeliveryStorage ..> DB
-ReturnDeliveryStorage ..> DB
-
 PaymentPackage ..> PaymentSystem
 DeliveryPackage ..> DeliverySystem
+caption All Database symbols refer to the same database.
 @enduml
