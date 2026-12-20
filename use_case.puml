@@ -18,6 +18,7 @@ skinparam usecaseBackgroundColor #E1F4EE
 
 actor "Пользователь" as User
 actor "Покупатель" as Buyer
+actor "Партнёрский\nсервис" as PartnerService
 
 rectangle "Магазин книг" {
   usecase "1. Зарегистрироваться" as Register
@@ -49,7 +50,8 @@ rectangle "Магазин книг" {
   usecase "27. Сообщить о доставке\nзаказа" as Delivered
   usecase "28. Сообщить о потере\nзаказа" as Lost
   usecase "29. Прочитать рецензию" as ReadProfessionalReview
-  usecase "30. Переписать\nотклонённый отзыв" as RewriteReview
+  usecase "26. Переписать\nотклонённый отзыв" as RewriteReview
+  usecase "30. Посмотреть выгодные\nпредложения в формате XML" as ViewPromotedOffers
 }
 
 actor "Продавец" as Seller
@@ -78,6 +80,7 @@ Buyer -- Read
 Buyer -- ReadProfessionalReview
 Buyer -- Review
 Buyer -- RewriteReview
+PartnerService -- ViewPromotedOffers
 Buyer -- Wishlist
 Buyer -- Request
 Buyer -- AddToCart

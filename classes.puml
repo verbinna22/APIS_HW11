@@ -260,6 +260,7 @@ package "Order" as OrderPackage {
   class OfferStorage {
     +getOffer(id: Integer): Offer
     +find(name: String): IEnumerable<Offer>
+    +promoteOffers(): IEnumerable<Offer>
     +save(offer: Offer)
   }
   class Cart {
@@ -390,7 +391,21 @@ package "Delivery" as DeliveryPackage {
   ReturnDelivery "*" -- "1" Warehouse : returned to
   ReturnDeliveryStorage ..> ReturnDelivery
 }
-package XMLSerializer {}
+package XMLSerializer {
+  class CatalogXMLSerializer {
+    +serialize(catalog: Catalog): String
+    +serializeOffers(offers: IEnumerable<Offer>): String
+  }
+  class BookDescriptionXMLSerializer {
+    +serialize(book: BookDescription): String
+  }
+  class OfferXMLSerializer {
+    +serialize(offer: Offer): String
+  }
+  CatalogXMLSerializer ..> BookDescriptionXMLSerializer
+  CatalogXMLSerializer ..> OfferXMLSerializer
+  OfferXMLSerializer ..> BookDescriptionXMLSerializer
+}
 database "Database" as DB
 cloud PaymentSystem
 cloud DeliverySystem
@@ -402,6 +417,8 @@ WebService ..> CatalogPackage
 WebService ..> BookStorage
 Distributor ..> BookStorage
 WebService ..> OrderPackage
+WebService ..> OfferStorage : promoteOffers()
+WebService ..> CatalogXMLSerializer : serializeOffers()
 Account ..> OrderPackage
 Account ..> DeliveryPackage
 Order "1" -- "*" Payment
@@ -426,8 +443,9 @@ User ..> Cart
 BookDescription ..> Offer
 BookDescription "1" -- "*" Book
 ProfessionalReviewer ..> ProfessionalReview
-XMLSerializer ..> CatalogPackage
-XMLSerializer ..> BookPackage
+CatalogXMLSerializer ..> Catalog
+BookDescriptionXMLSerializer ..> BookDescription
+OfferXMLSerializer ..> Offer
 
 User -[hidden]-> DeliveryPackage
 User -[hidden]-> CatalogStorage

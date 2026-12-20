@@ -39,6 +39,7 @@ WebService ..> Support
 WebService ..> Account
 WebService ..> Catalog
 WebService ..> Order
+WebService ..> XMLSerializer
 Account ..> Order
 Account ..> Delivery
 Order ..> Payment
@@ -48,6 +49,7 @@ Account ..> Catalog
 Catalog ..> Book
 XMLSerializer ..> Catalog
 XMLSerializer ..> Book
+XMLSerializer ..> Order
 
 Support ..> DB
 Account ..> DB
