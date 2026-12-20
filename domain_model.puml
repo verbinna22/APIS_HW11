@@ -21,11 +21,23 @@ class Review {
   Text
   Moderation status
 }
+class ProfessionalReviewer {
+  Name
+}
+class SupportAgent {
+  Name
+}
+class OrderManager {
+  Name
+}
+class Moderator {
+  Name
+}
 class ProfessionalReview {
   Text
 }
 class Wishlist
-class BookType {
+class BookDescription {
   Title
   Author
   Category
@@ -34,28 +46,19 @@ class Book {
   Inventory number
 }
 class Cart
-class CartItem {
-  Quantity
-}
 class Order {
   Order date
-  Status
 }
 class OrderItem {
   Quantity
-  Price at purchase
 }
 class Offer {
   Price
 }
-class Seller
-class BookCatalog {
-  Type: CatalogType
+class Seller {
+  Name
 }
-enum CatalogType <<enumeration>> {
-  MasterCatalog
-  SellerCatalog
-}
+class BookCatalog
 class Warehouse {
   Address
 }
@@ -66,43 +69,67 @@ class Payment {
 }
 class Delivery {
   Address
-  Status
+  Status: DeliveryStatus
 }
+enum DeliveryStatus <<enumeration>> {
+  New
+  Checked
+  Sent
+  Lost
+  Delivered
+  Accepted
+}
+class ReturnDelivery
 class Return {
   Date
-  Quantity
-  Refund amount
+  Total amount
 }
 class SupportRequest {
   Text
+  Answer
 }
 
 User <|--- Seller
+User <|-- ProfessionalReviewer
+User <|-- Moderator
+User <|-- SupportAgent
+User <|-- OrderManager
 User "1" -- "*" Review
-User "1" -- "*" ProfessionalReview
+ProfessionalReviewer "1" -- "*" ProfessionalReview
 User "1" -- "*" Wishlist
-Review "*" -- "1" BookType
-ProfessionalReview "*" -- "1" BookType
-Wishlist "*" -- "*" BookType
-BookType "1" -- "*" Offer
-Offer "1" -- "*" Book
-BookType -[hidden]> Seller
-Seller "0..1" - "*" BookCatalog
+Review "*" -- "1" BookDescription
+ProfessionalReview "*" -- "1" BookDescription
+Wishlist "*" -- "*" BookDescription
+BookDescription "1" -- "*" Offer
+BookDescription "1" -- "*" Book
+BookDescription -[hidden]> Seller
+Seller "1" - "*" BookCatalog
 Seller "1" -- "*" Offer
 BookCatalog "1" -- "*" Offer
-BookCatalog ..> CatalogType
 User "1" ----- "*" Order
 User "1" --- "0..1" Cart
-Cart "1" *-- "*" CartItem
-CartItem "*" - "1" Offer
-Order "1" *- "1..*" OrderItem
+Cart "0..1" *-- "*" OrderItem
+Order "0..1" *- "1..*" OrderItem
+note bottom of OrderItem
+  Each item belongs to exactly one cart or one order.
+  Only items in an order can be shipped.
+end note
 OrderItem -[hidden]> Book
 Offer "1" -- "*" OrderItem
 OrderItem "*" -- "*" Warehouse : ships from
 Book "*" -- "0..1" Warehouse : stored at
-OrderItem "1" -- "*" Return
+Order "1" -- "*" Return
+Return "*" -- "1..*" Book
 Return "*" - "1" Warehouse : returned to
 Order "1" -- "*" Payment
 Order "1" -- "*" Delivery
+Order "1" -- "*" ReturnDelivery
+OrderManager -- Delivery : checks
+Delivery ..> DeliveryStatus
+Delivery "*" -- "1" Warehouse : ships from
+Delivery "*" -- "1..*" Book
+Return "1" -- "0..1" ReturnDelivery
+ReturnDelivery "*" -- "1" Warehouse : delivered to
+note bottom of ReturnDelivery : Same order and destination warehouse as the return.
 User "1" - "*" SupportRequest
 @enduml

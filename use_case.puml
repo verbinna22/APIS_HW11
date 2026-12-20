@@ -26,7 +26,7 @@ rectangle "Магазин книг" {
   usecase "4. Удалить учётную\nзапись" as DeleteAccount
   usecase "5. Найти книгу" as Search
   usecase "6. Открыть карточку\nкниги" as Details
-  usecase "7. Прочитать отзыв\nцеликом" as Read
+  usecase "7. Прочитать отзыв" as Read
   usecase "8. Оставить отзыв\nи оценку" as Review
   usecase "9. Вести списки\nжеланий" as Wishlist
   usecase "10. Оставить обращение\nв поддержку" as Request
@@ -47,11 +47,12 @@ rectangle "Магазин книг" {
   usecase "24. Выгрузить финансовые\nдокументы" as Export
   usecase "25. Принять заказ\nк доставке" as Accept
   usecase "27. Сообщить о доставке\nзаказа" as Delivered
-  usecase "26. Сообщить о задержке\nдоставки" as Delayed
   usecase "28. Сообщить о потере\nзаказа" as Lost
+  usecase "29. Прочитать рецензию" as ReadProfessionalReview
+  usecase "30. Переписать\nотклонённый отзыв" as RewriteReview
 }
 
-actor "Сторонний\nпродавец" as Seller
+actor "Продавец" as Seller
 actor "Рецензент" as Editor
 actor "Модератор\nотзывов" as Moderator
 actor "Специалист\nподдержки" as Support
@@ -74,7 +75,9 @@ Delivery --|> User
 Buyer -- Search
 Buyer -- Details
 Buyer -- Read
+Buyer -- ReadProfessionalReview
 Buyer -- Review
+Buyer -- RewriteReview
 Buyer -- Wishlist
 Buyer -- Request
 Buyer -- AddToCart
@@ -86,6 +89,7 @@ Buyer -- Return
 
 Catalog -- Seller
 AddBook -- Seller
+ReadProfessionalReview -- Editor
 Publish -- Editor
 Moderate -- Moderator
 Help -- Support
@@ -94,7 +98,6 @@ Warehouse -- Manager
 Export -- Accountant
 Accept -- Delivery
 Delivered -- Delivery
-Delayed -- Delivery
 Lost -- Delivery
 
 Search -[hidden]-> Register
@@ -111,6 +114,5 @@ RemoveFromCart -[hidden]-> Warehouse
 Order -[hidden]-> Export
 Order -[hidden]-> Accept
 Pay -[hidden]-> Delivered
-Cancel -[hidden]-> Delayed
 Return -[hidden]-> Lost
 @enduml
