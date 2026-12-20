@@ -23,8 +23,8 @@ skinparam ranksep 48
 hide circle
 hide empty members
 
-package WebUI {}
-component WebService
+package WebUI #FF9696 {}
+component WebService #FF9696
 package Support {
   class SupportRequest {
     +id: Int {readOnly}
@@ -44,7 +44,7 @@ package Support {
   SupportRequestStorage ..> SupportRequestStorageDB
 }
 package Account {
-  class User {
+  class User #FF9696 {
     +name: String {readOnly}
     +id: Integer {readOnly}
     -reviews: List<Review>
@@ -168,7 +168,7 @@ package "Catalog" as CatalogPackage {
   CatalogStorage ..> CatalogStorageDB
 }
 package "Book" as BookPackage {
-  class BookDescription {
+  class BookDescription #FF9696 {
     +id: Integer {readOnly}
     +creator: Seller {readOnly}
     +title: String? {readOnly}
@@ -251,7 +251,7 @@ package "Book" as BookPackage {
   ProfessionalReviewStorage ..> ProfessionalReviewStorageDB
 }
 package "Order" as OrderPackage {
-  class Book {
+  class Book #FF9696 {
     +inventoryNumber: String {readOnly}
     +bookDescription: BookDescription {readOnly}
   }
@@ -265,7 +265,7 @@ package "Order" as OrderPackage {
     +totalAmount: Decimal {readOnly}
     +getBooks(): IEnumerable<Book>
   }
-  class Offer {
+  class Offer #FF9696 {
     +id: Integer {readOnly}
     +bookDescription: BookDescription? {readOnly}
     +price: Decimal? {readOnly}
@@ -290,7 +290,7 @@ package "Order" as OrderPackage {
     +createOrder(): Order {nonempty cart, copy items and offers}
     +remove()
   }
-  class Order {
+  class Order #FF9696 {
     +id: Integer {readOnly}
     -items: List<OrderItem>
     +owner: User {readOnly}
@@ -371,7 +371,7 @@ package "Delivery" as DeliveryPackage {
   class Distributor {
     +distribute(order: Order, address: String): IEnumerable<Delivery>
   }
-  class Delivery {
+  class Delivery #FF9696 {
     +id: Integer {readOnly}
     +order: Order {readOnly}
     +warehouse: Warehouse {readOnly}
