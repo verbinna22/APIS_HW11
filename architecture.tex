@@ -146,7 +146,7 @@
 \section*{Диаграмма компонентов}
 
 \begin{center}
-    \includegraphics[width=\linewidth,height=0.53\textheight,keepaspectratio]{out/components.png}
+    \includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{out/components.png}
 \end{center}
 
 \subsection*{Назначение компонентов}
@@ -156,11 +156,13 @@
 \setlength{\parskip}{3pt}
 \textbf{WebUI}~--- отображает страницы магазина и передаёт запросы пользователя в WebService.
 
-\textbf{WebService}~--- создаёт сценарий по имени команды и списку строковых параметров и запускает его методом \texttt{run()}.
+\textbf{WebService}~--- запускает сценарий методом \texttt{IScenario.run()}.
+
+\textbf{Application}~--- фабрика ScenarioFactory создаёт IScenario по команде и параметрам. Сценарий запрашивает статус для личного кабинета через \texttt{Delivery.getStatus()}. DeliverySystem передаёт обновления напрямую в Application.
 
 \textbf{Support}~--- принимает обращения покупателей и хранит ответы сотрудников.
 
-\textbf{Account}~--- управляет учётной записью, корзиной и списками желаний. Для личного кабинета получает историю заказов из Order и статус доставки из Delivery.
+\textbf{Account}~--- управляет учётной записью, корзиной и списками желаний. Получает историю заказов из Order.
 
 \textbf{Catalog}~--- объединяет предложения продавцов и обеспечивает поиск книг.
 
@@ -172,7 +174,7 @@
 
 \textbf{Payment}~--- проводит платежи и возвраты средств через PaymentSystem.
 
-\textbf{Delivery}~--- получает состав заказа из Order и статус оплаты из Payment, резервирует книги на складах и отслеживает доставку через DeliverySystem.
+\textbf{Delivery}~--- получает состав заказа из Order и статус оплаты из Payment, резервирует книги на складах и обновляет статус доставки по вызову из Application.
 
 \textbf{Database}~--- обеспечивает постоянное хранение данных магазина.\par
 \endgroup
@@ -184,4 +186,50 @@
     \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{out/classes.png}
 \end{center}
 
+\newpage
+
+\begingroup
+\small
+\setlength{\parskip}{5pt}
+\newcommand{\scenario}[3]{\par\noindent\begin{minipage}{\linewidth}\raggedright\textbf{#1. #2}\par #3\end{minipage}\par}
+
+По имени команды и строковым параметрам \texttt{ScenarioFactory.create()} создаёт сценарий. \texttt{WebService} запускает его через \texttt{IScenario.run()}. В прецедентах 25, 27 и 28 это делает сама \texttt{DeliverySystem}.
+
+При первом обращении к недостающим полям объект подгружает их через свой интерфейс хранилища. Для записи изменений сценарий использует метод \texttt{save()} соответствующего хранилища, если он предусмотрен.
+
+\scenario{1}{Зарегистрироваться}{Сценарий передаёт имя и хеш пароля в \texttt{IUserStorage.createUser()}. При успехе хранилище возвращает нового пользователя.}
+\scenario{2}{Войти в систему}{Как и при регистрации, \texttt{IUserStorage.getUser()} получает имя и хеш пароля. Если данные совпадают, метод возвращает существующего пользователя.}
+\scenario{3}{Выйти из системы}{При выходе система завершает текущий сеанс. Управление сеансами на диаграмме классов не показано.}
+\scenario{4}{Удалить учётную запись}{Сценарий вызывает \texttt{remove()} у текущего пользователя.}
+\scenario{5}{Найти книгу}{Метод \texttt{IBookStorage.find()} ищет книги по названию. Из полученных объектов \texttt{BookDescription} покупатель выбирает нужное издание.}
+\scenario{6}{Открыть карточку книги}{По идентификатору издания \texttt{IBookStorage.getBookDescription()} возвращает его описание. Если указан \texttt{actualOfferId}, сценарий загружает предложение через \texttt{IOfferStorage.getOffer()} и показывает цену.}
+\scenario{7}{Прочитать отзыв}{В карточке книги \texttt{BookDescription.getReviews()} возвращает отзывы. Покупатель выбирает одобренный отзыв и читает его текст и оценку.}
+\scenario{8}{Оставить отзыв и оценку}{Метод \texttt{User.addReview()} принимает текст, оценку от 1 до 5 и объект \texttt{BookDescription} выбранной книги. Новый отзыв получает статус \texttt{New} и ожидает проверки в прецеденте~20.}
+\scenario{9}{Вести списки желаний}{Покупатель выбирает список через \texttt{User.getWishLists()} или создаёт его через \texttt{User.createWishList()}. Методы \texttt{addBookDescription()} и \texttt{removeBookDescription()} меняют состав списка. Метод \texttt{WishList.remove()} удаляет весь список.}
+\scenario{10}{Оставить обращение в поддержку}{Покупатель передаёт текст обращения в \texttt{User.addSupportRequest()}. Позже он открывает обращение из \texttt{getSupportRequests()} и читает ответ через \texttt{getAnswer()}.}
+\scenario{11}{Добавить книгу в корзину}{Покупатель выбирает предложение и число экземпляров. Метод \texttt{Cart.addOffer()} помещает актуальное предложение и количество в позицию \texttt{OrderItem}.}
+\scenario{12}{Удалить книгу из корзины}{Покупатель выбирает позицию из \texttt{Cart.getItems()}. Метод \texttt{Cart.removeOffer()} удаляет соответствующую позицию целиком.}
+\scenario{13}{Оформить заказ}{Метод \texttt{Cart.createOrder()} создаёт заказ из непустой корзины. Он копирует позиции и предложения, поэтому дальнейшие изменения корзины не влияют на заказ.}
+\scenario{14}{Отменить заказ до отправки}{Сценарий находит заказ через \texttt{IOrderStorage.getOrder()} и вызывает \texttt{Order.cancel()}. После отправки метод возвращает \texttt{false}.}
+\scenario{15}{Оплатить заказ}{По названию способа оплаты \texttt{PaymentFactory.getPaymentMethod()} выбирает реализацию \texttt{IPaymentMethod}. Покупатель заполняет форму из \texttt{getForm()}. Метод \texttt{pay()} принимает эту форму и сумму из \texttt{Order.getPrice()}, а при успехе возвращает \texttt{Payment}.}
+\scenario{16}{Вернуть книги}{Покупатель передаёт в \texttt{Order.return()} инвентарные номера возвращаемых экземпляров. При успехе метод возвращает \texttt{Return} со списком книг, датой и общей суммой возврата.}
+\scenario{17}{Добавить каталог продавца}{Продавец задаёт название каталога. Метод \texttt{Seller.createCatalogWithName()} создаёт каталог с этим названием и идентификатором продавца.}
+\scenario{18}{Добавить описание книги в каталог}{Продавец открывает каталог по имени через \texttt{ICatalogStorage.getCatalog()}. В \texttt{Catalog.addBook()} он передаёт название, автора, категорию и имя файла обложки.}
+\scenario{19}{Опубликовать рецензию}{Рецензент передаёт текст в \texttt{ProfessionalReviewer.addProfessionalReview()}. Только пользователь с этой ролью может создавать и изменять рецензии через \texttt{IProfessionalReviewStorage}.}
+\scenario{20}{Проверить отзыв перед публикацией}{По идентификатору модератора \texttt{IReviewStorage.getReviewsFor()} возвращает отзывы на проверку. Модератор одобряет отзыв методом \texttt{accept()} или указывает причину отказа в \texttt{decline()}.}
+\scenario{21}{Разобрать обращение покупателя}{Специалист выбирает обращение из списка, который возвращает \texttt{ISupportRequestStorage.getSupportRequests()}. Метод \texttt{SupportRequest.setAnswer()} записывает ответ для покупателя.}
+\scenario{22}{Проверить заказ}{Менеджер получает новые заказы через \texttt{IDeliveryStorage.getNewOrders()}. Для каждой доставки выбранного заказа он вызывает \texttt{Delivery.check()}, меняя статус с \texttt{New} на \texttt{Checked}.}
+\scenario{23}{Узнать, с какого склада взять каждую книгу}{Метод \texttt{IBooksStorage.getAvailableBooks()} находит доступные экземпляры, а \texttt{getWarehouseFor()} определяет склад каждого из них. Метод \texttt{Distributor.distribute()} создаёт по одной доставке на каждый выбранный склад.}
+\scenario{24}{Выгрузить финансовые документы}{Бухгалтер задаёт начало и конец отчётного периода. Метод \texttt{getReport()} интерфейса \texttt{IPaymentStorage} возвращает текст отчёта за этот период.}
+\scenario{25}{Принять заказ к доставке}{Служба доставки указывает идентификатор отправления при вызове \texttt{IDeliveryStorage.getDelivery()}. Метод \texttt{acceptByDelivery()} переводит доставку из \texttt{Checked} в \texttt{Sent}.}
+\scenario{26}{Переписать отклонённый отзыв}{Покупатель узнаёт причину отказа через \texttt{getModerationStatus()}. Текст исходного отзыва доступен только для чтения. Исправленный отзыв можно отправить как новый для той же книги, аналогично прецеденту~8.}
+\scenario{27}{Сообщить о доставке заказа}{Служба доставки находит отправление аналогично прецеденту~25. Вызов \texttt{deliver()} меняет статус с \texttt{Sent} на \texttt{Delivered}.}
+\scenario{28}{Сообщить о потере заказа}{При потере отправления вместо \texttt{deliver()} служба доставки вызывает \texttt{loss()}. Статус меняется с \texttt{Sent} на \texttt{Lost}.}
+\scenario{29}{Прочитать рецензию}{Покупатель или рецензент выбирает текст аналогично прецеденту~7. Список рецензий возвращает \texttt{BookDescription.getProfessionalReviews()}.}
+\scenario{30}{Посмотреть выгодные предложения в формате XML}{Метод \texttt{IOfferStorage.promoteOffers()} выбирает выгодные предложения. Метод \texttt{CatalogXMLSerializer.serializeOffers()} формирует для партнёра XML с предложениями и описаниями книг.}
+\scenario{31}{Добавить предложение о продаже}{Продавец выбирает описание книги и передаёт цену в \texttt{BookDescription.addOffer()}. Поле \texttt{actualOfferId} хранит идентификатор предложения с признаком \texttt{isActual = true}.}
+\scenario{32}{Добавить экземпляр книги}{Продавец выбирает описание аналогично прецеденту~31. Метод \texttt{addBook()} класса \texttt{BookDescription} добавляет экземпляр с указанным инвентарным номером.}
+\scenario{33}{Добавить склад}{Менеджер создаёт объект \texttt{Warehouse} с идентификатором и адресом. После регистрации через \texttt{IWarehouseStorage.save()} склад можно найти по идентификатору.}
+
+\endgroup
 \end{document}

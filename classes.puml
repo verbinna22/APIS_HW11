@@ -23,7 +23,8 @@ show interface circle
 hide empty members
 
 package WebUI #FF9696 {}
-package WebService #FF9696 {
+package WebService #FF9696 {}
+package Application {
   class ScenarioFactory {
     +create(commandName: String, parameters: List<String>): IScenario
   }
@@ -43,10 +44,10 @@ package Support {
   }
   interface ISupportRequestStorage {
     +getSupportRequest(id: Int): SupportRequest
-    +getSupportRequestsFor(agentId: Int): IEnumerable<SupportRequest>
+    +getSupportRequests(): IEnumerable<SupportRequest>
     +save(request: SupportRequest)
   }
-  SupportRequest ..> ISupportRequestStorage : loads missing fields on demand
+  SupportRequest ..> ISupportRequestStorage : loads missing fields\non demand
 }
 package Account {
   class User #FF9696 {
@@ -57,11 +58,11 @@ package Account {
     -wishLists: List<WishList>
     +cart: Cart? {readOnly}
     +getReviews(): IEnumerable<Review>
-    +addReview(text: String, rating: Int): Bool
+    +addReview(text: String, rating: Int, bookDescription: BookDescription): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
     +addSupportRequest(text: String): Bool
     +getWishLists(): IEnumerable<WishList>
-    +create(wishList: WishList): Bool
+    +createWishList(wishList: WishList): Bool
     +remove()
   }
   class Seller {
@@ -72,11 +73,11 @@ package Account {
     -wishLists: List<WishList>
     +cart: Cart? {readOnly}
     +getReviews(): IEnumerable<Review>
-    +addReview(text: String, rating: Int): Bool
+    +addReview(text: String, rating: Int, bookDescription: BookDescription): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
     +addSupportRequest(text: String): Bool
     +getWishLists(): IEnumerable<WishList>
-    +create(wishList: WishList): Bool
+    +createWishList(wishList: WishList): Bool
     +remove()
     +createCatalogWithName(name: String): Catalog
   }
@@ -92,30 +93,14 @@ package Account {
     +getProfessionalReviews(): IEnumerable<ProfessionalReview>
     +addProfessionalReview(text: String): Bool
     +getReviews(): IEnumerable<Review>
-    +addReview(text: String, rating: Int): Bool
+    +addReview(text: String, rating: Int, bookDescription: BookDescription): Bool
     +getSupportRequests(): IEnumerable<SupportRequest>
     +addSupportRequest(text: String): Bool
     +getWishLists(): IEnumerable<WishList>
-    +create(wishList: WishList): Bool
+    +createWishList(wishList: WishList): Bool
     +remove()
   }
   ProfessionalReviewer --|> User
-  class OrderManager {
-    +name: String {readOnly}
-    +id: Int {readOnly}
-    -reviews: List<Review>
-    -supportRequests: List<SupportRequest>
-    -wishLists: List<WishList>
-    +cart: Cart? {readOnly}
-    +getReviews(): IEnumerable<Review>
-    +addReview(text: String, rating: Int): Bool
-    +getSupportRequests(): IEnumerable<SupportRequest>
-    +addSupportRequest(text: String): Bool
-    +getWishLists(): IEnumerable<WishList>
-    +create(wishList: WishList): Bool
-    +remove()
-  }
-  OrderManager --|> User
   interface IUserStorage {
     +createUser(name: String, passwordHash: String): User?
     +getUser(name: String, passwordHash: String): User?
@@ -146,7 +131,7 @@ package "Book" as BookPackage {
     +category: String? {readOnly}
     +coverFileName: String? {readOnly}
     +catalogId: Int? {readOnly}
-    +actualOffer: Offer? {readOnly} {isActual = true}
+    +actualOfferId: Int? {readOnly}
     -reviews: List<Review>
     -professionalReviews: List<ProfessionalReview>
     +getReviews(): IEnumerable<Review>
@@ -202,14 +187,14 @@ package "Book" as BookPackage {
     +getProfessionalReview(id: Int): ProfessionalReview
     +save(review: ProfessionalReview) {create or update by id: ProfessionalReviewer only}
   }
-  ProfessionalReview ..> IProfessionalReviewStorage : loads missing fields on demand
+  ProfessionalReview ..> IProfessionalReviewStorage : loads missing fields\non demand
   WishList ..> BookDescription
-  WishList ..> IWishListStorage : loads missing fields on demand
+  WishList ..> IWishListStorage : loads missing fields\non demand
   BookDescription ..> Review
   BookDescription ..> ProfessionalReview
   Review ..> ModerationStatus
-  Review ..> IReviewStorage : loads missing fields on demand
-  BookDescription ..> IBookStorage : loads missing fields on demand
+  Review ..> IReviewStorage : loads missing fields\non demand
+  BookDescription ..> IBookStorage : loads missing fields\non demand
 }
 package "Order" as OrderPackage {
   class Book #FF9696 {
@@ -278,13 +263,13 @@ package "Order" as OrderPackage {
   IBooksStorage ..> Book
   Order "1" --> "*" Return
   Return "*" --> "1..*" Book
-  Offer ..> IOfferStorage : loads missing fields on demand
+  Offer ..> IOfferStorage : loads missing fields\non demand
   Cart "0..1" *--> "*" OrderItem
   Order "0..1" *--> "1..*" OrderItem
   Cart ..> Order : creates
-  Order ..> IOrderStorage : loads missing fields on demand
+  Order ..> IOrderStorage : loads missing fields\non demand
   OrderItem ..> Offer
-  Cart ..> ICartStorage : loads missing fields on demand
+  Cart ..> ICartStorage : loads missing fields\non demand
 }
 package "Payment" as PaymentPackage {
   class Payment {
@@ -349,7 +334,7 @@ package "Delivery" as DeliveryPackage {
   }
   interface IDeliveryStorage {
     +getDelivery(id: Int): Delivery?
-    +getNewOrdersFor(manager: OrderManager): IEnumerable<Order>
+    +getNewOrders(): IEnumerable<Order>
     +save(delivery: Delivery)
   }
   class ReturnDelivery {
@@ -388,9 +373,11 @@ cloud PaymentSystem
 cloud DeliverySystem
 
 WebUI ..> WebService
-WebService ..> IOfferStorage : promoteOffers()
-WebService ..> CatalogXMLSerializer : serializeOffers()
-Order "1" -- "*" Payment
+WebService ..> IScenario : run()
+DeliverySystem ..> IScenario : run()
+Application ..> IOfferStorage : promoteOffers()\ngetOffer()
+Application ..> CatalogXMLSerializer : serializeOffers()
+Order "1" - "*" Payment
 Seller ..> Catalog
 Order "1" <-- "*" Delivery
 Order "1" <-- "*" ReturnDelivery
@@ -402,12 +389,16 @@ User ..> WishList
 BookDescription "1" <-- "*" Book
 Catalog ..> BookDescription
 IBooksStorage ..> BookDescription
-BookDescription ..> Offer
 Offer ..> BookDescription
 ProfessionalReviewer ..> ProfessionalReview
 User ..> Review
+User ..> BookDescription
 User ..> Cart
-IDeliveryStorage ..> OrderManager
 PaymentPackage ..> PaymentSystem
-DeliveryPackage ..> DeliverySystem
+Application ..> DeliveryPackage
+
+Account -[hidden]-> BookPackage
+BookPackage -[hidden]-> OrderPackage
+OrderPackage -[hidden]-> DeliveryPackage
+DeliveryPackage -[hidden]-> PaymentPackage
 @enduml

@@ -20,6 +20,7 @@ skinparam ranksep 56
 rectangle "Bookstore" {
   [WebUI]
   [WebService]
+  [Application]
   [Support]
   [Account]
   [Catalog]
@@ -35,20 +36,23 @@ cloud "PaymentSystem" as PaymentSystem
 cloud "DeliverySystem" as DeliverySystem
 
 WebUI ..> WebService
-WebService ..> Support
-WebService ..> Account
-WebService ..> Catalog
-WebService ..> Book
-WebService ..> Order
-WebService ..> XMLSerializer
+WebService ..> Application
+DeliverySystem ..> Application
+
+Application ..> Support
+Application ..> Account
+Application ..> Catalog
+Application ..> Book
+Application ..> Order
+Application ..> Delivery
+Application ..> XMLSerializer
 
 Account ..> Support
 Account ..> Catalog
 Account ..> Book
 Account ..> Order
-Delivery <..> Account
 Catalog ..> Book
-Book <..> Order
+Order ..> Book
 Order ..> Payment
 Delivery ..> Order
 Delivery ..> Payment
@@ -65,5 +69,4 @@ Payment ..> DB
 Delivery ..> DB
 
 Payment ..> PaymentSystem
-Delivery ..> DeliverySystem
 @enduml

@@ -24,9 +24,6 @@ class Review {
 class ProfessionalReviewer {
   Name
 }
-class OrderManager {
-  Name
-}
 class ProfessionalReview {
   Text
 }
@@ -85,7 +82,6 @@ class SupportRequest {
 
 User <|--- Seller
 User <|-- ProfessionalReviewer
-User <|-- OrderManager
 User "1" -- "*" Review
 ProfessionalReviewer "1" -- "*" ProfessionalReview
 User "1" -- "*" Wishlist
@@ -116,7 +112,6 @@ Return "*" - "1" Warehouse : returned to
 Order "1" -- "*" Payment
 Order "1" -- "*" Delivery
 Order "1" -- "*" ReturnDelivery
-OrderManager -- Delivery : checks
 Delivery ..> DeliveryStatus
 Delivery "*" -- "1" Warehouse : ships from
 Delivery "*" -- "1..*" Book
